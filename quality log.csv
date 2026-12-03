@@ -1,0 +1,18 @@
+DATA QUALITY LOG,,,
+Counts are based on the supplied 525-row source file. Exact duplicates are removed before quarantine checks.,,,
+,,,
+Metric,Result,Method / interpretation,Status
+Source records,525,"Rows in original CSV, excluding header",INFO
+Source fields,8,"Expected 8 fields, as stated in the learning guide",PASS
+Exact duplicate rows removed,25,Exact match across all 8 source fields; keep first copy,INFO
+Records after exact deduplication,500,Source records less exact duplicate copies,INFO
+Invalid dates after deduplication,10,Strict DD-MM-YYYY parsing; literal 'invalid-date' fails,QUARANTINED
+Missing unit_price after deduplication,8,Blank or whitespace-only unit_price,QUARANTINED
+Rows meeting both quarantine conditions,1,Counted once in combined quarantine total,INFO
+Quarantined records,17,Union of invalid dates and missing unit_price,QUARANTINED
+Accepted cleaned records,483,Valid date and non-missing unit_price,PASS
+Reconciliation,25 + 17 + 483 = 525,Duplicates removed + quarantined unique records + accepted records = source records,PASS
+Duplicate order IDs in raw file,50,Repeated order IDs inspected; after exact duplicate removal no duplicate IDs remain,INFO
+Duplicate order IDs after exact deduplication,0,Checks whether repeated order IDs remain after exact duplicate removal,PASS
+Returned accepted records,39,Retained in clean output; transaction value is zero,INFO
+Non-returned accepted records,444,Transaction value calculated as quantity × unit_price,INFO
